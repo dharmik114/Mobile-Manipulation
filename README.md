@@ -14,7 +14,7 @@ The project is being developed in simulation, starting with autonomous navigatio
 
 ## Working of Navigation and Manipulation
 
-[Screencast from 2026-10-26 13-07-53.webm](https://github.com/user-attachments/assets/60ba3d84-4b53-4b49-b757-72a55ef9dda5)
+![Screencast from 2026-10-26 13-07-53.mp4](/uploads/b1c1b892adc8cdd412fa64d5ee5a8b35/Screencast_from_2026-10-26_13-07-53.mp4)
 
 
 ## Development Timeline
