@@ -1,0 +1,9 @@
+# Cube locations in the MAP frame: [x, y, approach_yaw]. Written by randomize_cubes.py
+# approach_yaw = direction the robot faces when it drives up to the cube.
+bt_runner:
+  ros__parameters:
+    cube_colors: [red, green, blue]
+    cubes:
+      red: [0.144, -0.537, -2.777]
+      green: [0.101, 1.501, 1.442]
+      blue: [1.831, -1.396, -1.684]

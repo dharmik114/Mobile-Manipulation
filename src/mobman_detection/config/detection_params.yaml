@@ -1,0 +1,9 @@
+cube_detector:
+  ros__parameters:
+    rgb_topic: /intel_camera/image_raw
+    depth_topic: /intel_camera/depth_image
+    info_topic: /intel_camera/camera_info
+    target_frame: base_footprint
+    min_pixels: 12
+    cube_half_size: 0.0125
+    gz_convention: true

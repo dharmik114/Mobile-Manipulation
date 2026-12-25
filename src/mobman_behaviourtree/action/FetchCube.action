@@ -1,0 +1,7 @@
+# Interface used by the task manager GUI.   color: "red" | "green" | "blue"
+string color
+---
+bool success
+string message
+---
+string current_step

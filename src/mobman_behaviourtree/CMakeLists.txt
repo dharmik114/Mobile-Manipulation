@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.8)
+project(mobman_behaviourtree)
+set(CMAKE_CXX_STANDARD 17)
+
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(nav2_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(behaviortree_cpp REQUIRED)
+find_package(moveit_ros_planning_interface REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME} "action/ArmTask.action" "action/FetchCube.action")
+rosidl_get_typesupport_target(typesupport ${PROJECT_NAME} "rosidl_typesupport_cpp")
+
+add_executable(arm_task_server src/arm_task_server.cpp)
+ament_target_dependencies(arm_task_server rclcpp rclcpp_action moveit_ros_planning_interface)
+target_link_libraries(arm_task_server ${typesupport})
+
+add_executable(bt_runner src/bt_runner.cpp)
+target_include_directories(bt_runner PRIVATE include)
+ament_target_dependencies(bt_runner rclcpp rclcpp_action nav2_msgs geometry_msgs std_srvs)
+# If this line fails on your install, try: ${BEHAVIOR_TREE_LIBRARIES} or behaviortree_cpp
+target_link_libraries(bt_runner ${typesupport})
+if(TARGET BT::behaviortree_cpp)
+  target_link_libraries(bt_runner BT::behaviortree_cpp)
+elseif(TARGET behaviortree_cpp)
+  target_link_libraries(bt_runner behaviortree_cpp)
+else()
+  ament_target_dependencies(bt_runner behaviortree_cpp)
+endif()
+
+install(TARGETS arm_task_server bt_runner DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch config trees DESTINATION share/${PROJECT_NAME})
+ament_package()

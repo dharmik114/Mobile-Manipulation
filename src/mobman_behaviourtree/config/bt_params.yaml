@@ -1,0 +1,37 @@
+# Use decimals everywhere (1.0 not 1).
+arm_task_server:
+  ros__parameters:
+    gripper_open: 0.009            # from your move_and_place.cpp
+    gripper_closed: -0.010         # within the URDF joint limit [-0.010, 0.019]
+    place_xyz: [0.246, 0.0, 0.0725] # wrist target above the drop surface
+    hold_joints: [0.0, -1.48353, 1.309, 0.698132]   # hold = initial arm pose
+    planning_time: 5.0
+    settle_ms: 1000
+    # Grasp check: after closing, finger joint must be above this value, otherwise the cube was
+    # missed and the pick fails (-> retry). -1.0 = check disabled.
+    # TUNE: hold a cube, run `ros2 topic echo /joint_states --once`, set it just below gripper_left_joint.
+    grasp_min_position: -1.0
+
+bt_runner:
+  ros__parameters:
+    # ---- robot poses in the map frame: [x, y, yaw_rad] ----
+    home_pose: [-1.8, 0.0, 0.0]        # sleeping / start pose (== spawn pose in display.launch.py and AMCL initial pose)
+    base_pose: [0.0, -1.6, -1.5708]    # where the robot stands to drop the cube
+    approach_distance: 0.55            # robot stops this far from a cube before fine alignment
+    # cube positions come from mobman_bringup/config/cubes.yaml
+
+    # ---- drop target (base_footprint frame) ----
+    place_xyz: [0.246, 0.0, 0.0725]
+    place_y_offsets: [0.05, 0.0, -0.05]   # per colour (red, green, blue) so cubes do not overlap
+
+    # ---- cube detection / alignment ----
+    use_camera: true
+    fixed_pick: [0.246, 0.0, 0.0725]   # wrist target; cube centre is about z=0.0125
+    cube_topic_prefix: "/cube_position/"
+    camera_timeout: 6.0
+    pick_z: 0.0125
+    pick_z_offset: 0.060              # wrist height above detected cube centre
+    align_target_x: 0.246              # where the cube should be in front of base_footprint
+    align_tol_x: 0.010
+    align_tol_y: 0.010
+    align_timeout: 40.0

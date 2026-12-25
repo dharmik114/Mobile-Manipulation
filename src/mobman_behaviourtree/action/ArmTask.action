@@ -1,0 +1,12 @@
+# task: "pick" | "place" | "hold"
+# x,y,z (base_footprint frame): target for "pick"; for "place" used if x > 0, else the
+# arm_task_server parameter place_xyz is used. Ignored for "hold".
+string task
+float64 x
+float64 y
+float64 z
+---
+bool success
+string message
+---
+string status

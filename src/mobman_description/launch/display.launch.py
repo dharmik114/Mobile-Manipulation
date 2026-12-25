@@ -21,7 +21,7 @@ def generate_launch_description():
 
     gazebo_path = os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')
 
-    world_path = os.path.join(get_package_share_directory('mobman_description'), 'world', 'ob_world.sdf')
+    world_path = os.path.join(get_package_share_directory('mobman_description'), 'world', 'fetch_world.sdf')
 
     bridge_path = os.path.join(get_package_share_directory('mobman_description'), 'config', 'bridge_config.yaml')
 
@@ -63,7 +63,8 @@ def generate_launch_description():
         package="ros_gz_sim",
         executable="create",
         output="screen",
-        arguments=['-entity', 'mobman', '-topic', 'robot_description']
+        arguments=['-entity', 'mobman', '-topic', 'robot_description',
+                   '-x', '-1.8', '-y', '0.0']   # start (sleeping) pose; keep == home_pose in bt_params.yaml + AMCL initial pose
     )
 
     ros_gz_bridge_node = Node(

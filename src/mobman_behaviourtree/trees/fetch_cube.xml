@@ -1,0 +1,52 @@
+<!-- Every problem gets 3 attempts (num_attempts="3"). Change the numbers here.
+     If a block still fails after 3 attempts, the whole FetchCube tree fails and the runner
+     executes ReturnHome (arm to hold pose, drive to the start position) and reports the failure. -->
+<root BTCPP_format="4">
+
+  <BehaviorTree ID="FetchCube">
+    <Sequence>
+      <!-- 1. arm to hold (initial) pose -->
+      <RetryUntilSuccessful num_attempts="3">
+        <ArmTask name="Moving arm to hold pose" task="hold"/>
+      </RetryUntilSuccessful>
+
+      <!-- 2. go to the cube, find it, align precisely, pick it.
+              If detection, alignment or pick fails, the whole block restarts (re-approach). -->
+      <RetryUntilSuccessful num_attempts="3">
+        <Sequence>
+          <NavigateTo name="Driving to cube" location="{pick_location}"/>
+          <GetCubePosition name="Searching for cube" color="{cube_color}" x="{pick_x}" y="{pick_y}" z="{pick_z}"/>
+          <AlignToCube name="Aligning to cube" color="{cube_color}"/>
+          <GetCubePosition name="Measuring cube position" color="{cube_color}" x="{pick_x}" y="{pick_y}" z="{pick_z}"/>
+          <ArmTask name="Picking cube" task="pick" x="{pick_x}" y="{pick_y}" z="{pick_z}"/>
+        </Sequence>
+      </RetryUntilSuccessful>
+
+      <!-- 3. drive to the base and drop the cube -->
+      <RetryUntilSuccessful num_attempts="3">
+        <Sequence>
+          <NavigateTo name="Driving to base" location="base"/>
+          <ArmTask name="Placing cube" task="place" x="{place_x}" y="{place_y}" z="{place_z}"/>
+        </Sequence>
+      </RetryUntilSuccessful>
+
+      <!-- 4. go to the initial (sleeping) pose -->
+      <RetryUntilSuccessful num_attempts="3">
+        <NavigateTo name="Returning to start position" location="home"/>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Runs on CANCEL or after a failed FetchCube -->
+  <BehaviorTree ID="ReturnHome">
+    <Sequence>
+      <RetryUntilSuccessful num_attempts="3">
+        <ArmTask name="Recovery: arm to hold pose" task="hold"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="3">
+        <NavigateTo name="Recovery: returning to start" location="home"/>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+
+</root>

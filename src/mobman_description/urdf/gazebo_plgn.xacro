@@ -165,16 +165,6 @@
   </gazebo> -->
 
   <gazebo>
-    <plugin filename="gz-sim-odometry-publisher-system"
-      name="gz::sim::systems::OdometryPublisher">
-      <odom_frame>odom</odom_frame>
-      <robot_base_frame>base_footprint</robot_base_frame>
-      <odom_publish_frequency>10</odom_publish_frequency>
-      <odom_topic>/odom</odom_topic>
-    </plugin>
-  </gazebo>
-
-  <gazebo>
     <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(find mobman_moveit_config)/config/ros2_controllers.yaml</parameters>
     </plugin>
