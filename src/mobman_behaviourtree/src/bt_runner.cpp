@@ -108,6 +108,26 @@ public:
         res->message = req->data ? "E-STOP engaged (paused)" : "E-STOP released (resuming)";
         RCLCPP_WARN(get_logger(), "%s", res->message.c_str());
       });
+    cancel_srv_ = create_service<std_srvs::srv::SetBool>(
+      "~/cancel",
+      [this](const std::shared_ptr<std_srvs::srv::SetBool::Request> req,
+      std::shared_ptr<std_srvs::srv::SetBool::Response> res) {
+        if (!req->data) {
+          res->success = false;
+          res->message = "Send true to cancel the active task";
+          return;
+        }
+        if (!busy_) {
+          res->success = false;
+          res->message = "No active task";
+          return;
+        }
+        cancel_requested_ = true;
+        stopBase();
+        res->success = true;
+        res->message = "Cancellation requested; returning to home pose";
+        RCLCPP_WARN(get_logger(), "%s", res->message.c_str());
+      });
     RCLCPP_INFO(get_logger(), "bt_runner ready. Waiting for /fetch_cube goals.");
   }
 
@@ -146,6 +166,7 @@ private:
           RCLCPP_WARN(get_logger(), "Cancel received; halting current tree and starting ReturnHome");
           tree.haltTree();
           stopBase();
+          std::this_thread::sleep_for(std::chrono::milliseconds(250));
           return BT::NodeStatus::FAILURE;
         }
         st = tree.tickOnce();
@@ -199,6 +220,7 @@ private:
   std::vector<double> place_, place_off_;
   rclcpp_action::Server<FetchCube>::SharedPtr server_;
   rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr estop_srv_;
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr cancel_srv_;
   std::atomic_bool busy_{false};
   std::atomic_bool cancel_requested_{false};
 };

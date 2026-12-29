@@ -4,6 +4,8 @@ start) and E-STOP (hold everything, release to resume). Talks to bt_runner:
   action  /fetch_cube           (mobman_behaviourtree/action/FetchCube)
   service /bt_runner/estop      (std_srvs/SetBool)"""
 import queue
+import os
+import signal
 import threading
 import time
 import tkinter as tk
@@ -26,6 +28,7 @@ class RosSide(Node):
         self.ev = events
         self.client = ActionClient(self, FetchCube, 'fetch_cube')
         self.estop_cli = self.create_client(SetBool, '/bt_runner/estop')
+        self.cancel_cli = self.create_client(SetBool, '/bt_runner/cancel')
         self.goal_handle = None
 
     def fetch(self, color):
@@ -52,9 +55,24 @@ class RosSide(Node):
         self.ev.put(('result', r.status, r.result.success, r.result.message))
 
     def cancel(self):
+        requested = False
+        if self.cancel_cli.wait_for_service(timeout_sec=1.0):
+            self.cancel_cli.call_async(SetBool.Request(data=True))
+            requested = True
         if self.goal_handle is not None:
             self.goal_handle.cancel_goal_async()
-            self.ev.put(('log', 'Cancel requested: stopping and returning to start...'))
+            requested = True
+        self.ev.put(('log', 'Cancel requested: stopping and returning to start...'
+                     if requested else 'Cancel failed: bt_runner is not available'))
+
+    def power_off(self):
+        self.ev.put(('log', 'Powering off: stopping the launch system...'))
+        # The GUI is a child of ros2 launch.  SIGINT to its parent is the same
+        # shutdown path as Ctrl+C in the launch terminal.
+        try:
+            os.kill(os.getppid(), signal.SIGINT)
+        finally:
+            rclpy.shutdown()
 
     def estop(self, engage):
         if not self.estop_cli.wait_for_service(timeout_sec=1.0):
@@ -88,6 +106,9 @@ class App:
         self.estop_b = tk.Button(fr2, text='E-STOP', width=18, height=2, bg='#B03A48', fg='white',
                                  font=('Helvetica', 10, 'bold'), relief='flat', command=self.toggle_estop)
         self.estop_b.pack(side='left', padx=8)
+        self.power_b = tk.Button(fr2, text='POWER OFF', width=18, height=2, bg='#444444', fg='white',
+                                 font=('Helvetica', 10, 'bold'), relief='flat', command=self.ros.power_off)
+        self.power_b.pack(side='left', padx=8)
 
         box = tk.Frame(root, bg='#F2F5F8'); box.pack(fill='x', padx=20, pady=12)
         self.status = tk.Label(box, text='IDLE', font=('Helvetica', 14, 'bold'), bg='#F2F5F8', fg='#2E8B57'); self.status.pack(pady=(8, 0))

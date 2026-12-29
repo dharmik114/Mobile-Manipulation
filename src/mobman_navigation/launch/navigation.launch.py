@@ -39,8 +39,8 @@ def generate_launch_description():
                 # Run Nav2 nodes as separate processes.  This avoids a crash in
                 # one lifecycle component taking down the entire container (and
                 # making RViz appear to close with the launch system).
-                "use_composition": "false",
-                "use_respawn": "false",
+                "use_composition": "False",
+                "use_respawn": "False",
             }.items(),
         ),
         Node(

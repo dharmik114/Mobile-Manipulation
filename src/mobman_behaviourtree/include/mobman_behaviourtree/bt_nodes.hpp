@@ -139,7 +139,13 @@ protected:
       gh_.reset();
       state_ = State::IDLE;
     }
-    if (gh) client_->async_cancel_goal(gh);
+    if (gh) {
+      // Do not start the recovery tree while Nav2 is still processing the
+      // previous goal cancellation.  Otherwise the return-home goal can race
+      // the old goal and the robot appears to stop instead of recovering.
+      auto cancel_future = client_->async_cancel_goal(gh);
+      cancel_future.wait_for(std::chrono::milliseconds(750));
+    }
   }
 
   enum class State { IDLE, PENDING, SUCCEEDED, FAILED };

@@ -371,7 +371,34 @@
         <falloff>0</falloff>
       </spot>
     </light>
-      <model name='cube_red'>
+    <!-- Red drop-zone border.  The robot stops at (-1.8, 1.8), facing +X;
+         the zone is directly in front of its arm, centred at (-1.554, 1.8).
+         The inside is about six 25 mm cubes wide with extra clearance. -->
+    <model name='drop_zone_boundary'>
+      <static>true</static>
+      <link name='north_border'>
+        <pose>0 0.14 0.004 0 0 0</pose>
+        <visual name='visual'><geometry><box><size>0.30 0.02 0.008</size></box></geometry>
+          <material><ambient>0.9 0.0 0.0 1</ambient><diffuse>0.9 0.0 0.0 1</diffuse></material></visual>
+      </link>
+      <link name='south_border'>
+        <pose>0 -0.14 0.004 0 0 0</pose>
+        <visual name='visual'><geometry><box><size>0.30 0.02 0.008</size></box></geometry>
+          <material><ambient>0.9 0.0 0.0 1</ambient><diffuse>0.9 0.0 0.0 1</diffuse></material></visual>
+      </link>
+      <link name='east_border'>
+        <pose>0.14 0 0.004 0 0 0</pose>
+        <visual name='visual'><geometry><box><size>0.02 0.30 0.008</size></box></geometry>
+          <material><ambient>0.9 0.0 0.0 1</ambient><diffuse>0.9 0.0 0.0 1</diffuse></material></visual>
+      </link>
+      <link name='west_border'>
+        <pose>-0.14 0 0.004 0 0 0</pose>
+        <visual name='visual'><geometry><box><size>0.02 0.30 0.008</size></box></geometry>
+          <material><ambient>0.9 0.0 0.0 1</ambient><diffuse>0.9 0.0 0.0 1</diffuse></material></visual>
+      </link>
+      <pose>-1.554 1.8 0 0 0 0</pose>
+    </model>
+    <model name='cube_red'>
       <pose>0.144 -0.537 0.0125 0 0 0</pose>
       <static>false</static>
       <link name='link'>

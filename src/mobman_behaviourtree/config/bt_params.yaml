@@ -16,7 +16,7 @@ bt_runner:
   ros__parameters:
     # ---- robot poses in the map frame: [x, y, yaw_rad] ----
     home_pose: [-1.8, 0.0, 0.0]        # sleeping / start pose (== spawn pose in display.launch.py and AMCL initial pose)
-    base_pose: [0.0, -1.6, -1.5708]    # where the robot stands to drop the cube
+    base_pose: [-1.8, 1.8, 0.0]         # drop station beside the spawn area
     approach_distance: 0.55            # robot stops this far from a cube before fine alignment
     # cube positions come from mobman_bringup/config/cubes.yaml
 
