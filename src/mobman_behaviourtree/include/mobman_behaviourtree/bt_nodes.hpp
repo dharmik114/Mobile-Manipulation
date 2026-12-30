@@ -108,7 +108,16 @@ protected:
     typename Client::SendGoalOptions opts;
     opts.goal_response_callback = [this, gen](typename GoalHandle::SharedPtr gh) {
       std::lock_guard<std::mutex> l(m_);
-        if (gen != gen_) { if (gh) client_->async_cancel_goal(gh); return; }
+        if (gen != gen_) {
+          if (gh) {
+            try { client_->async_cancel_goal(gh); }
+            catch (const std::exception & e) {
+              RCLCPP_DEBUG(ctx_->node->get_logger(), "[%s] stale goal was already finished: %s",
+                name().c_str(), e.what());
+            }
+          }
+          return;
+        }
         if (!gh) {
           state_ = State::FAILED;
           RCLCPP_ERROR(ctx_->node->get_logger(), "[%s] action goal rejected", name().c_str());
@@ -120,6 +129,10 @@ protected:
         std::lock_guard<std::mutex> l(m_);
         if (gen != gen_) return;
         state_ = (r.code == rclcpp_action::ResultCode::SUCCEEDED) ? State::SUCCEEDED : State::FAILED;
+        // The goal is no longer cancellable after Nav2 has reported a result.
+        // Clear the handle so tree.haltTree() does not try to cancel a finished
+        // goal and throw UnknownGoalHandleError during normal completion.
+        gh_.reset();
         if (r.code != rclcpp_action::ResultCode::SUCCEEDED) {
           RCLCPP_ERROR(ctx_->node->get_logger(), "[%s] action failed with result code %d",
             name().c_str(), static_cast<int>(r.code));
@@ -132,19 +145,28 @@ protected:
   void cancelCurrent()
   {
     typename GoalHandle::SharedPtr gh;
+    State previous_state;
     {
       std::lock_guard<std::mutex> l(m_);
       ++gen_;
       gh = gh_;
+      previous_state = state_;
       gh_.reset();
       state_ = State::IDLE;
     }
-    if (gh) {
+    if (gh && previous_state != State::SUCCEEDED && previous_state != State::FAILED) {
       // Do not start the recovery tree while Nav2 is still processing the
       // previous goal cancellation.  Otherwise the return-home goal can race
       // the old goal and the robot appears to stop instead of recovering.
-      auto cancel_future = client_->async_cancel_goal(gh);
-      cancel_future.wait_for(std::chrono::milliseconds(750));
+      try {
+        auto cancel_future = client_->async_cancel_goal(gh);
+        cancel_future.wait_for(std::chrono::milliseconds(750));
+      } catch (const std::exception & e) {
+        // A result and a halt can legitimately race.  In that case Nav2 may
+        // already have removed the goal; there is nothing left to cancel.
+        RCLCPP_DEBUG(ctx_->node->get_logger(), "[%s] goal was already finished: %s",
+          name().c_str(), e.what());
+      }
     }
   }
 
